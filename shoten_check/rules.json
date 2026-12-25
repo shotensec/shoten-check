@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package_floors": {
+    "llama-cpp-python": {"min": "0.2.72", "why": "chat templates are rendered without a Jinja sandbox before 0.2.72 (CVE-2024-34359)"},
+    "languagemodels": {"min": "1.0.1", "why": "a model's chat_template is rendered without a Jinja sandbox before 1.0.1"}
+  },
+  "rules": [
+    {"id": "L2-R03", "layer": "L2", "severity": "high", "title": "Chat-template renderer below the sandboxed-Jinja version",
+     "fix": "Upgrade llama-cpp-python to 0.2.72 or later and languagemodels to 1.0.1 or later."},
+    {"id": "L3-R05", "layer": "L3", "severity": "critical", "title": "Python startup hook runs code at every interpreter start",
+     "fix": "Read every executable .pth line and every sitecustomize/usercustomize module. Remove anything a known package did not install, and pin packages by hash."},
+    {"id": "L6-R01", "layer": "L6", "severity": "high", "title": "Secret file inside the agent's working tree",
+     "fix": "Move keys and .env files out of folders an agent can read, rotate anything that was committed, and inject short-lived scoped tokens at launch."},
+    {"id": "L6-R02", "layer": "L6", "severity": "high", "title": "Credential written into an agent or MCP config",
+     "fix": "Reference the secret from the environment or a secret store, and rotate the exposed value."},
+    {"id": "L6-R03", "layer": "L6", "severity": "high", "title": "Broad allow rule for a shell, interpreter or read-anything command",
+     "fix": "Replace wildcard shell and interpreter rules with the exact commands the agent needs."},
+    {"id": "L6-R04", "layer": "L6", "severity": "high", "title": "Permission prompts bypassed or auto-approved",
+     "fix": "Remove the bypass or auto-approve setting, or confine it to a disposable sandbox with no credentials."},
+    {"id": "L6-R05", "layer": "L6", "severity": "medium", "title": "Agent sandbox off or its network open",
+     "fix": "Turn the OS sandbox on and deny outbound network access by default."},
+    {"id": "L6-R06", "layer": "L6", "severity": "medium", "title": "MCP server launched without an exact version",
+     "fix": "Pin an exact version (pkg@1.2.3 or pkg==1.2.3) and review the diff on every bump."},
+    {"id": "L6-R08", "layer": "L6", "severity": "high", "title": "Hidden or injected text in files an agent loads",
+     "fix": "Remove the hidden characters or comment, then review the file in a viewer that shows invisible Unicode."},
+    {"id": "L6-R09", "layer": "L6", "severity": "medium", "title": "Local agent state is committed or not git-ignored",
+     "fix": "Add the file to .gitignore, remove it from the index, and check history for tokens."},
+    {"id": "L6-R10", "layer": "L6", "severity": "medium", "title": "Skill or command pre-approves the shell",
+     "fix": "Drop Bash from allowed-tools, or scope it to the exact commands the skill needs."},
+    {"id": "L6-R11", "layer": "L6", "severity": "medium", "title": "Agent instruction files have no code-owner review",
+     "fix": "Add a CODEOWNERS file that covers agent instruction, skill and config files."},
+    {"id": "L6-R20", "layer": "L6", "severity": "medium", "title": "Duplicate JSON key in an agent or MCP config",
+     "fix": "Delete the repeated key. Parsers disagree on which copy wins, so a checker and the agent can read different values."},
+    {"id": "L6-R25", "layer": "L6", "severity": "high", "title": "CI workflow or script lets outside input run code or drive an unattended AI CLI",
+     "fix": "Pass event text through env and quote it, do not check out pull request code in pull_request_target, and never run an AI CLI with approvals off on outside input."},
+    {"id": "L6-R29", "layer": "L6", "severity": "high", "title": "Repository git config or attributes choose a program that git runs",
+     "fix": "Remove the key or work from a clean clone. Do not auto-approve 'read-only' git commands in a checkout you did not create."},
+    {"id": "L6-R33", "layer": "L6", "severity": "medium", "title": "Skill or rules text runs remote code, sends data out or reads credential stores",
+     "fix": "Read each flagged line. Replace pipe-to-shell installs with pinned packages and remove data-sink endpoints and credential paths."},
+    {"id": "L6-R34", "layer": "L6", "severity": "medium", "title": "Skill docs launch an MCP server without an exact version",
+     "fix": "Pin the exact reviewed version in the setup instructions and confirm the package publisher."}
+  ]
+}

@@ -1,0 +1,2 @@
+include RULES-MANIFEST.md
+include tests/conftest.py

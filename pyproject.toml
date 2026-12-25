@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shoten-check"
+version = "0.1.0"
+description = "Offline, deterministic security check for AI agent, MCP and skill files in a repository"
+readme = {file = "README.md", content-type = "text/markdown"}
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "Shoten"}]
+keywords = ["ai-security", "mcp", "agents", "static-analysis", "prompt-injection"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.shotensec.com/check"
+Repository = "https://github.com/shotensec/shoten-check"
+Issues = "https://github.com/shotensec/shoten-check/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+shoten-check = "shoten_check.cli:main"
+
+[tool.setuptools]
+packages = ["shoten_check"]
+
+[tool.setuptools.package-data]
+shoten_check = ["rules.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
