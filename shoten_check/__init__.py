@@ -2,5 +2,5 @@
 from .grading import grade_findings
 from .scanner import Finding, Report, is_candidate, load_rules, scan
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["Finding", "Report", "grade_findings", "is_candidate", "load_rules", "scan", "__version__"]

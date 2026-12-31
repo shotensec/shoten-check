@@ -368,13 +368,25 @@ def _piped(head: re.Pattern, tail: re.Pattern, line: str, need_target: bool = Fa
     return False
 
 
+# `&('i'+'e'+'x')` runs Invoke-Expression without spelling it. Only a quoted
+# `+` join behind `&` or `.` that spells it is rewritten; every part is bounded.
+_PS_SPLIT_CALL = re.compile(r"""(?<![\w&])[&.][ \t]{0,8}\([ \t]{0,8}((?:['"][A-Za-z-]{0,32}['"][ \t]{0,8}\+[ \t]{0,8}){1,31}['"][A-Za-z-]{0,32}['"])[ \t]{0,8}\)""")
+
+
+def _ps_join_calls(line):
+    if "+" not in line:
+        return line
+    return _PS_SPLIT_CALL.sub(
+        lambda m: " iex" if "".join(re.findall(r"[A-Za-z-]+", m.group(1))).lower() in ("iex", "invoke-expression") else m.group(0), line)
+
+
 def _after(head: re.Pattern, tail: re.Pattern, line: str) -> bool:
     m = head.search(line)
     return bool(m and tail.search(line, m.end()))
 
 
 def risky_text(line: str) -> str | None:
-    line = line[:MAX_LINE]
+    line = _ps_join_calls(line[:MAX_LINE])
     if _piped(_FETCH, _INTERPRETER, line, need_target=True) or _SUBSTITUTION.search(line) \
             or _after(_PS_FETCH, _PS_EXEC, line) or _after(_PS_EXEC, _PS_FETCH, line):
         return "downloads remote code and runs it in one step"
